@@ -16,12 +16,20 @@
 package io.netty.handler.codec.compression;
 
 import io.netty.channel.embedded.EmbeddedChannel;
+import org.junit.jupiter.api.Test;
 
 import static io.netty.handler.codec.compression.ZstdConstants.MAX_BLOCK_SIZE;
 
 public class ZstdIntegrationTest extends AbstractIntegrationTest {
 
     private static final int BLOCK_SIZE = 1 << 20;
+
+    @Test
+    public void testLargeDecompressIsForwardedWhileDecoding() {
+        // A smaller variant of testHugeDecompress() that also runs with the leak detector enabled.
+        int chunkSize = 1024 * 1024;
+        testDecompressWithinMemoryLimit(chunkSize, 32, chunkSize * 16);
+    }
 
     @Override
     protected EmbeddedChannel createEncoder() {
